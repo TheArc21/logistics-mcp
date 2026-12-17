@@ -1,7 +1,7 @@
 [project]
 name = "logistics-mcp"
 version = "0.1.0"
-description = "Add your description here"
+description = "Ask shipping questions in plain English and get answers from SQL, using MCP and the Claude API"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

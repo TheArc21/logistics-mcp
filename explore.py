@@ -1,6 +1,7 @@
 import sqlite3
+from pathlib import Path
 
-conn = sqlite3.connect(r"D:\UTD\MCP_Project\logistics-mcp\data\supply_chain.db")
+conn = sqlite3.connect(Path(__file__).parent / "data" / "supply_chain.db")
 cursor = conn.cursor()
 
 tables = ["orderlist", "freightrates", "whcosts", "whcapacities"]

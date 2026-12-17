@@ -1,5 +1,6 @@
 import asyncio
 import sys
+from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
@@ -12,7 +13,7 @@ async def main():
     server_params = StdioServerParameters(
         command="uv",
         args=["run", "server.py"],
-        cwd=r"D:\UTD\MCP_Project\logistics-mcp"
+        cwd=Path(__file__).parent
     )
 
     async with stdio_client(server_params) as (read, write):

@@ -1,10 +1,11 @@
 import pandas as pd
 import sqlite3
-import os
+from pathlib import Path
 
 # Paths
-EXCEL_PATH = r"D:\UTD\MCP_Project\logistics-mcp\data\Supply chain logisitcs problem.xlsx"
-DB_PATH = r"D:\UTD\MCP_Project\logistics-mcp\data\supply_chain.db"
+DATA_DIR = Path(__file__).parent / "data"
+EXCEL_PATH = DATA_DIR / "Supply chain logisitcs problem.xlsx"
+DB_PATH = DATA_DIR / "supply_chain.db"
 
 # Load all sheets
 print("Reading Excel file...")
