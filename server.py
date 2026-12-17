@@ -1,7 +1,8 @@
 import sqlite3
+from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
-DB_PATH = r"D:\UTD\MCP_Project\logistics-mcp\data\supply_chain.db"
+DB_PATH = Path(__file__).parent / "data" / "supply_chain.db"
 
 mcp = FastMCP("logistics-server")
 
