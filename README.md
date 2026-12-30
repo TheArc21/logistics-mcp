@@ -68,7 +68,8 @@ Bye!
 
 ## The Dataset
 
-**Source:** Brunel University London — Supply Chain Logistics Problem Dataset  
+**Source:** Brunel University London — [Supply Chain Logistics Problem Dataset](https://brunel.figshare.com/articles/dataset/Supply_Chain_Logistics_Problem_Dataset/7558679)  
+**Origin:** Real outbound orders from a global microchip producer, as described in the [authors' paper](https://arxiv.org/abs/2001.08102)  
 **Size:** 9,215 orders across 7 relational tables
 
 | Table | Rows | Description |
@@ -103,6 +104,7 @@ logistics-mcp/
 ├── client.py        # Direct interactive client — tool menu + custom SQL
 ├── server.py        # MCP server — 5 supply chain analytics tools
 ├── load_data.py     # ETL script — Excel to SQLite
+├── capacity_check.py  # Warehouse load vs. daily limit, and what reassigning orders would do
 ├── explore.py       # Schema exploration utility
 ├── data/
 │   ├── supply_chain.db                        # SQLite database (7 tables)
@@ -144,11 +146,32 @@ uv run client.py
 
 ---
 
+## Warehouse Capacity Check
+
+`capacity_check.py` compares each warehouse's orders with its daily limit, then tests how much faster the orders could ship if they were spread across the warehouses allowed to handle them. It needs no API key and no extra packages.
+
+```bash
+python capacity_check.py
+```
+
+| Result | Value |
+|--------|-------|
+| Orders assigned to PLANT03 | 8,541 of 9,215 (92.7%) |
+| PLANT03 daily limit | 1,013 orders, so 8.4 days of work |
+| PLANT03 orders another warehouse could ship | 1,498 (17.5%) |
+| Days to ship every order | 9 as assigned, 7 after reassigning |
+
+A warehouse counts as an option only if it stocks the product, is allowed to serve the customer, and has a freight lane for the service level. Even after reassigning, PLANT03 still sets the pace with 7,043 orders, so the next step would be approving more of its products at a second warehouse.
+
+**Limits:** the data covers one day of orders (May 26, 2013), the 7 days is a modeled result, and freight and storage costs are not compared. Written with help from Claude.
+
+---
+
 ## Key Insights from the Data
 
 - **V444_0** handles 68% of orders but accounts for 95%+ of late shipments — primary reliability risk
 - **PORT04** processes 98% of all shipments — extreme concentration and single point of failure
-- **PLANT18** is the most expensive warehouse ($2.04/unit) with only 111 units/day capacity
+- **PLANT18** is the most expensive warehouse ($2.04/unit) with capacity for only 111 orders/day
 - **V44_3** has zero late shipments across 854 orders — most reliable carrier in the network
 - **V55555_2** ranks 3rd in order count but ships the most units (1.5M) and heaviest freight (18,717 kg)
 
