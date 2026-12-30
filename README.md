@@ -105,6 +105,7 @@ logistics-mcp/
 ├── server.py        # MCP server — 5 supply chain analytics tools
 ├── load_data.py     # ETL script — Excel to SQLite
 ├── capacity_check.py  # Warehouse load vs. daily limit, and what reassigning orders would do
+├── freight_rate_check.py  # Cost of shipping small orders one at a time vs. combined by customer
 ├── explore.py       # Schema exploration utility
 ├── data/
 │   ├── supply_chain.db                        # SQLite database (7 tables)
@@ -164,6 +165,27 @@ python capacity_check.py
 A warehouse counts as an option only if it stocks the product, is allowed to serve the customer, and has a freight lane for the service level. Even after reassigning, PLANT03 still sets the pace with 7,043 orders, so the next step would be approving more of its products at a second warehouse.
 
 **Limits:** the data covers one day of orders (May 26, 2013), the 7 days is a modeled result, and freight and storage costs are not compared. Written with help from Claude.
+
+---
+
+## Freight Rate Check
+
+`freight_rate_check.py` prices every order the main carrier (V444_0) moves door to port from PORT04 to PORT09, then prices the same orders combined by warehouse and customer. It needs no API key and no extra packages.
+
+```bash
+python freight_rate_check.py
+```
+
+| Result | Value |
+|--------|-------|
+| Orders paying the minimum charge | 5,458 of 6,184 (88.3%) |
+| Freight cost, shipped separately | 11,921.96 |
+| Freight cost, combined into 50 loads | 4,917.63 (58.8% lower) |
+| Combining only orders for the same product | 5,932.23 (50.2% lower) |
+
+About 95% of the saving comes from no longer paying the minimum charge on small orders. The other 5% comes from reaching the cheaper rate at 100 weight units. Five customers served from PLANT03 make up 52% of the saving, so they would be the place to start.
+
+**Limits:** the data covers one day of orders (May 26, 2013) on one air freight lane. The saving is a modeled result: it assumes same-day orders can wait for each other, and it leaves out handling cost. The dataset does not state a currency. Written with help from Claude.
 
 ---
 
