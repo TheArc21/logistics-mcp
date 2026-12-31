@@ -106,6 +106,7 @@ logistics-mcp/
 ├── load_data.py     # ETL script — Excel to SQLite
 ├── capacity_check.py  # Warehouse load vs. daily limit, and what reassigning orders would do
 ├── freight_rate_check.py  # Cost of shipping small orders one at a time vs. combined by customer
+├── network_model.py  # Mixed-integer model: which warehouse should share PLANT03's load
 ├── explore.py       # Schema exploration utility
 ├── data/
 │   ├── supply_chain.db                        # SQLite database (7 tables)
@@ -162,7 +163,7 @@ python capacity_check.py
 | PLANT03 orders another warehouse could ship | 1,498 (17.5%) |
 | Days to ship every order | 9 as assigned, 7 after reassigning |
 
-A warehouse counts as an option only if it stocks the product, is allowed to serve the customer, and has a freight lane for the service level. Even after reassigning, PLANT03 still sets the pace with 7,043 orders, so the next step would be approving more of its products at a second warehouse.
+A warehouse counts as an option only if it stocks the product, is allowed to serve the customer, and has a freight lane for the service level. Even after reassigning, PLANT03 still sets the pace with 7,043 orders, so the next step would be approving more of its products at a second warehouse. The [network model](#warehouse-network-model) below tests that.
 
 **Limits:** the data covers one day of orders (May 26, 2013), the 7 days is a modeled result, and freight and storage costs are not compared. Written with help from Claude.
 
@@ -186,6 +187,32 @@ python freight_rate_check.py
 About 95% of the saving comes from no longer paying the minimum charge on small orders. The other 5% comes from reaching the cheaper rate at 100 weight units. Five customers served from PLANT03 make up 52% of the saving, so they would be the place to start.
 
 **Limits:** the data covers one day of orders (May 26, 2013) on one air freight lane. The saving is a modeled result: it assumes same-day orders can wait for each other, and it leaves out handling cost. The dataset does not state a currency. Written with help from Claude.
+
+---
+
+## Warehouse Network Model
+
+`network_model.py` picks which warehouse should be approved to share PLANT03's products. It is a mixed-integer linear program built with [PuLP](https://github.com/coin-or/pulp): it decides which warehouse ships each order and which extra warehouses to approve, at the lowest combined storage and freight cost. It needs no API key, and PuLP is the only extra package.
+
+```bash
+uv run --with pulp==3.3.2 network_model.py
+```
+
+It takes about a minute. "Today" is 9 days and a modeled cost of 15,719,385.
+
+| Days to ship every order | Warehouses approved | Cost vs. today |
+|--------------------------|---------------------|----------------|
+| 7 | none, only reassigning orders | -0.8% |
+| 6 | PLANT07 | -23.4% |
+| 5 | PLANT04 | -15.1% |
+| 4 | PLANT01 | -0.5% |
+| 3 | PLANT01 and PLANT04 | -14.1% |
+
+PLANT01 is the only single warehouse that gets every order out in 4 days, and no single warehouse can do it in 3. An order can move only to a warehouse that may serve the customer, has room under its daily limit, and has a freight lane no slower than the one used today.
+
+**Stress test:** about three quarters of the 5-day plan's saving comes from moving very large orders to a cheaper warehouse. If orders over 10,000 units stay where they are, it saves 3.8% instead of 15.1%. The 4-day plan still costs slightly less than today (-0.3%).
+
+**Limits:** the data covers one day of orders (May 26, 2013), and these are modeled results. Daily limits count orders, not units. The cost of approving a warehouse is not in the data, and orders are priced one at a time. The dataset does not state a currency. Written with help from Claude.
 
 ---
 
